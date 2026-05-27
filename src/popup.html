@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extension Stabilizer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo">🧩</span>
+        <div>
+          <h1>Extension Stabilizer</h1>
+          <span class="subtitle">Keep your extensions consistent</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="stats" id="statsBar">
+      <div class="stat">
+        <span class="stat-num" id="statTotal">0</span>
+        <span class="stat-label">Managed</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statInstalled">0</span>
+        <span class="stat-label">Installed</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statMissing">0</span>
+        <span class="stat-label">Missing</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statExtra">0</span>
+        <span class="stat-label">Extra</span>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <button class="btn btn-primary" id="btnSync">
+        <span>🔄</span> Sync Now
+      </button>
+      <button class="btn btn-secondary" id="btnInstallAll" style="display:none;">
+        <span>📥</span> Install All Missing
+      </button>
+    </div>
+
+    <!-- Status Message -->
+    <div class="sync-status" id="syncStatus">
+      <span class="status-dot"></span>
+      <span class="status-text" id="syncStatusText">Ready</span>
+      <span class="status-time" id="syncTime"></span>
+    </div>
+
+    <!-- Input Area -->
+    <div class="section">
+      <label class="section-label">Extension IDs (one per line)</label>
+      <textarea 
+        id="extInput" 
+        class="input-area"
+        placeholder="Enter extension IDs, one per line:&#10;gcbommkclmclpchllfjekcdonpmejbdp&#10;cjpalhdlnbpafiamejdnhcphjbkeiagm"
+      ></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnSave">💾 Save</button>
+        <span class="input-hint">Ctrl+Enter to save quickly</span>
+      </div>
+    </div>
+
+    <!-- Extension List -->
+    <div class="section">
+      <label class="section-label">Managed Extensions</label>
+      <div class="ext-list" id="extList">
+        <div class="empty-state">No extensions managed yet</div>
+      </div>
+    </div>
+
+    <!-- Log (collapsible) -->
+    <details class="log-section">
+      <summary class="section-label" style="cursor:pointer;">📋 Sync Log</summary>
+      <div class="log-area" id="logArea"></div>
+    </details>
+
+    <!-- Settings Panel (hidden by default) -->
+    <div class="settings-panel" id="settingsPanel" style="display:none;">
+      <div class="section">
+        <label class="section-label">⚙️ Settings</label>
+        
+        <div class="setting-row">
+          <label>Sync interval (minutes)</label>
+          <input type="number" id="setInterval" min="5" max="1440" value="30" class="setting-input-num">
+        </div>
+        
+        <div class="setting-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="setAutoInstall" checked>
+            Auto-install missing extensions
+          </label>
+        </div>
+        
+        <div class="setting-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="setAutoRemove" checked>
+            Auto-remove extra extensions
+          </label>
+        </div>
+        
+        <div class="setting-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="setNotifications" checked>
+            Show notifications
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="btnSaveSettings">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>v1.0.0</span>
+      <span id="footerStatus">● Running</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
