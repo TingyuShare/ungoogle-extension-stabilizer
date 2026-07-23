@@ -1,0 +1,15 @@
+{
+  "name": "ungoogle-extension-stabilizer",
+  "version": "1.0.0",
+  "description": "Chrome Extension Stabilizer - compress scripts and generate CRX",
+  "scripts": {
+    "build": "node build.js",
+    "release": "node build.js"
+  },
+  "devDependencies": {
+    "terser": "^5.31.0",
+    "clean-css": "^5.3.3",
+    "html-minifier-terser": "^7.2.0",
+    "crx": "^5.0.1"
+  }
+}

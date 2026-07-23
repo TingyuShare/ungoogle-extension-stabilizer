@@ -1,0 +1,87 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build extension
+        run: npm run build
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+
+      - name: Upload CRX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-crx
+          path: extension.crx
+
+      - name: Upload unpacked ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-unpacked
+          path: extension-unpacked.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download CRX artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: extension-crx
+
+      - name: Download unpacked ZIP artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: extension-unpacked
+
+      - name: Generate release notes
+        id: release_notes
+        run: |
+          echo "RELEASE_NOTES<<EOF" >> $GITHUB_ENV
+          echo "### 📦 Extension Stabilizer ${{ github.ref_name }}" >> $GITHUB_ENV
+          echo "" >> $GITHUB_ENV
+          echo "#### 🚀 Installation" >> $GITHUB_ENV
+          echo "" >> $GITHUB_ENV
+          echo "**Option 1 — CRX (auto-install):**" >> $GITHUB_ENV
+          echo "- Download \`extension.crx\`" >> $GITHUB_ENV
+          echo "- Open \`chrome://extensions\`" >> $GITHUB_ENV
+          echo "- Drag and drop the \`.crx\` file onto the page" >> $GITHUB_ENV
+          echo "" >> $GITHUB_ENV
+          echo "**Option 2 — Unpacked (developer mode):**" >> $GITHUB_ENV
+          echo "- Download and extract \`extension-unpacked.zip\`" >> $GITHUB_ENV
+          echo "- Open \`chrome://extensions\`" >> $GITHUB_ENV
+          echo "- Enable **Developer mode**" >> $GITHUB_ENV
+          echo "- Click **Load unpacked** and select the \`dist\` folder" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          body: ${{ env.RELEASE_NOTES }}
+          files: |
+            extension.crx
+            extension-unpacked.zip
